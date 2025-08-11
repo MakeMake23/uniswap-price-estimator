@@ -1,22 +1,27 @@
 package config
 
 import (
-	"fmt"
 	"os"
 
 	"github.com/joho/godotenv"
 )
 
-func RequirerpcURL() string {
-	err := godotenv.Load()
-	if err != nil {
-		panic(fmt.Errorf("failed to load .env file: %v", err))
-	}
+func init() {
+	_ = godotenv.Load()
+}
 
+func RequireRpcURL() string {
 	rpcURL := os.Getenv("RPC_URL")
 	if rpcURL == "" {
-		panic("RPC_URL not found in .env file")
+		panic("RPC_URL not found in environment")
 	}
-
 	return rpcURL
+}
+
+func GetPort() string {
+	port := os.Getenv("PORT")
+	if port == "" {
+		return "8080"
+	}
+	return port
 }
