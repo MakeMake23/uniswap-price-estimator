@@ -14,8 +14,8 @@ import (
 )
 
 // Get storage slot value at given position
-func getStorageSlot(rpcURL string, contractAddress common.Address, slotIndex uint64) ([]byte, error) {
-	client, err := ethclient.Dial(rpcURL)
+func getStorageSlot(rpcUrl string, contractAddress common.Address, slotIndex uint64) ([]byte, error) {
+	client, err := ethclient.Dial(rpcUrl)
 	if err != nil {
 		return nil, fmt.Errorf("failed to connect to Ethereum node: %v", err)
 	}
@@ -63,34 +63,37 @@ func calculateOutputAmount(
 	return amountOut
 }
 
-func main() {
-	// Load .env file
+func requireRpcUrl() string {
 	err := godotenv.Load()
 	if err != nil {
 		panic(fmt.Errorf("failed to load .env file: %v", err))
 	}
 
-	// Read INFURA_API_KEY from .env
-	infuraAPIKey := os.Getenv("INFURA_API_KEY")
-	if infuraAPIKey == "" {
-		panic("INFURA_API_KEY not found in .env file")
+	rpcUrl := os.Getenv("RPC_URL")
+	if rpcUrl == "" {
+		panic("RPC_URL not found in .env file")
 	}
 
-	rpcURL := fmt.Sprintf("https://mainnet.infura.io/v3/%s", infuraAPIKey)
+	return rpcUrl
+}
+
+func main() {
+	rpcUrl := requireRpcUrl()
+
 	wethUsdtPoolAddress := common.HexToAddress("0x0d4a11d5eeaac28ec3f61d100daf4d40471f1852")
 	usdtAddress := common.HexToAddress("0xdAC17F958D2ee523a2206206994597C13D831ec7")
 	inputTokenAddress := usdtAddress
 	const USDT int64 = 1e6
 	inputAmount := big.NewInt(10 * USDT)
 
-	token0Slot, err := getStorageSlot(rpcURL, wethUsdtPoolAddress, 6)
+	token0Slot, err := getStorageSlot(rpcUrl, wethUsdtPoolAddress, 6)
 	if err != nil {
 		panic(err)
 	}
 	token0Address := common.BytesToAddress(token0Slot)
 	fmt.Printf("Token 0 Address: %s\n", token0Address.String())
 
-	reservesSlot, err := getStorageSlot(rpcURL, wethUsdtPoolAddress, 8)
+	reservesSlot, err := getStorageSlot(rpcUrl, wethUsdtPoolAddress, 8)
 	if err != nil {
 		panic(err)
 	}
