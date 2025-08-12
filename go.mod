@@ -1,4 +1,4 @@
-module 1inch.io/andy-go-se-task
+module github.com/MakeMake23/uniswap-price-estimator
 
 go 1.23.5
 

@@ -5,7 +5,7 @@ import (
 	"math/big"
 	"testing"
 
-	"1inch.io/andy-go-se-task/testutil"
+	"github.com/MakeMake23/uniswap-price-estimator/testutil"
 	"github.com/ethereum/go-ethereum/common"
 	"github.com/stretchr/testify/assert"
 )

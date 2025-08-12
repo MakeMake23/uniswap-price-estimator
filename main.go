@@ -5,8 +5,8 @@ import (
 	"log"
 	"net/http"
 
-	"1inch.io/andy-go-se-task/config"
-	"1inch.io/andy-go-se-task/server"
+	"github.com/MakeMake23/uniswap-price-estimator/config"
+	"github.com/MakeMake23/uniswap-price-estimator/server"
 )
 
 func main() {

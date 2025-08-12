@@ -5,7 +5,7 @@ import (
 	"math/big"
 	"net/http"
 
-	"1inch.io/andy-go-se-task/core"
+	"github.com/MakeMake23/uniswap-price-estimator/core"
 
 	"github.com/ethereum/go-ethereum/common"
 )
