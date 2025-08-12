@@ -1,10 +1,11 @@
 package server
 
 import (
-	"1inch.io/andy-go-se-task/core"
 	"fmt"
 	"math/big"
 	"net/http"
+
+	"1inch.io/andy-go-se-task/core"
 
 	"github.com/ethereum/go-ethereum/common"
 )
@@ -26,8 +27,15 @@ func GetEstimateHandlerFromRpc(rpcURL string) func(w http.ResponseWriter, r *htt
 			return
 		}
 
+		gethClient, err := core.NewGETHClient(rpcURL)
+		if err != nil {
+			http.Error(w, fmt.Sprintf("Failed to create Geth client: %v", err), http.StatusInternalServerError)
+			return
+		}
+		defer gethClient.Close()
+
 		poolClient := &core.PoolClient{
-			RpcURL:  rpcURL,
+			ETH:     gethClient,
 			Address: poolAddress,
 		}
 

@@ -8,7 +8,7 @@ import (
 )
 
 type PoolClient struct {
-	RpcURL  string
+	ETH     ETHClient
 	Address common.Address
 }
 
@@ -33,7 +33,7 @@ func (p *PoolClient) GetSwapQuote(inputTokenAddress common.Address, inputAmount 
 // GetToken0Address retrieves the address of token0 from the pool contract.
 func (p *PoolClient) GetToken0Address() (common.Address, error) {
 	const token0SlotIndex = 6
-	token0Slot, err := GetStorageSlot(p.RpcURL, p.Address, token0SlotIndex)
+	token0Slot, err := p.ETH.GetStorageSlot(p.Address, token0SlotIndex)
 	if err != nil {
 		return common.Address{}, err
 	}
@@ -42,7 +42,8 @@ func (p *PoolClient) GetToken0Address() (common.Address, error) {
 
 // GetReserves retrieves the reserves from the pool contract.
 func (p *PoolClient) GetReserves() (reserve0 *big.Int, reserve1 *big.Int, err error) {
-	reservesSlot, err := GetStorageSlot(p.RpcURL, p.Address, 8)
+	const reservesSlotIndex = 8
+	reservesSlot, err := p.ETH.GetStorageSlot(p.Address, reservesSlotIndex)
 	if err != nil {
 		return nil, nil, err
 	}
