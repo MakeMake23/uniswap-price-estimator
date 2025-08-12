@@ -1,6 +1,7 @@
 package config
 
 import (
+	"fmt"
 	"os"
 
 	"github.com/joho/godotenv"
@@ -10,12 +11,12 @@ func init() {
 	_ = godotenv.Load()
 }
 
-func RequireRpcURL() string {
+func GetRpcURL() (string, error) {
 	rpcURL := os.Getenv("RPC_URL")
 	if rpcURL == "" {
-		panic("RPC_URL not found in environment")
+		return "", fmt.Errorf("RPC_URL must be set")
 	}
-	return rpcURL
+	return rpcURL, nil
 }
 
 func GetPort() string {

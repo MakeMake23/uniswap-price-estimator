@@ -10,7 +10,23 @@ import (
 	"github.com/ethereum/go-ethereum/common"
 )
 
-func GetEstimateHandlerFromRpc(rpcURL string) func(w http.ResponseWriter, r *http.Request) {
+// GetEstimateHandlerFromRpc creates an HTTP handler by first connecting to an Ethereum node via RPC.
+func GetEstimateHandlerFromRpc(rpcURL string) (handler http.HandlerFunc, cleanup func(), err error) {
+	ethClient, err := core.NewGETHClient(rpcURL)
+	if err != nil {
+		return nil, nil, fmt.Errorf("failed to connect to Ethereum node: %w", err)
+	}
+
+	handler = GetEstimateHandler(ethClient)
+	cleanup = func() {
+		ethClient.Close()
+	}
+
+	return handler, cleanup, nil
+}
+
+// GetEstimateHandler creates an HTTP handler for the estimate endpoint, using a provided ETHClient.
+func GetEstimateHandler(ethClient core.ETHClient) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		poolAddressStr, srcAddressStr, srcAmountStr, err := parseEstimateParams(r)
 		if err != nil {
@@ -27,21 +43,14 @@ func GetEstimateHandlerFromRpc(rpcURL string) func(w http.ResponseWriter, r *htt
 			return
 		}
 
-		gethClient, err := core.NewGETHClient(rpcURL)
-		if err != nil {
-			http.Error(w, fmt.Sprintf("Failed to create Geth client: %v", err), http.StatusInternalServerError)
-			return
-		}
-		defer gethClient.Close()
-
 		poolClient := &core.PoolClient{
-			ETH:     gethClient,
+			ETH:     ethClient,
 			Address: poolAddress,
 		}
 
 		amountOut, err := poolClient.GetSwapQuote(srcAddress, srcAmount)
 		if err != nil {
-			http.Error(w, fmt.Sprintf("Failed to get quote: %v", err), http.StatusInternalServerError)
+			http.Error(w, err.Error(), http.StatusInternalServerError)
 			return
 		}
 
